@@ -45,12 +45,13 @@
       from { opacity: 0; transform: translateY(8px); }
       to { opacity: 1; transform: none; }
     }
+    .quick-copy.copied { background: #059669 !important; color: #fff !important; border-color: #059669 !important; }
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
   </style>
 </head>
 <body class="bg-soft text-ink antialiased">
-  <!-- BUILD: hk-teacher-ai-toolkit-p0f-2026-11-23 -->
+  <!-- BUILD: hk-teacher-ai-toolkit-companion-vault-2026-11-30 -->
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-brand focus:text-white focus:px-3 focus:py-2 focus:rounded">跳到內容</a>
 
   <header class="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur">
@@ -103,6 +104,17 @@
       <div id="chips" class="flex gap-2 overflow-x-auto no-scrollbar pb-1" role="tablist" aria-label="場景"></div>
     </section>
 
+    <!-- Design quick prompts (companion vault) -->
+    <section id="quickBar" class="mb-4 hidden" aria-label="修圖提詞快抄">
+      <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 sm:p-5">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <p class="text-xs font-bold tracking-wider text-emerald-800">視覺海報 · 提詞快抄</p>
+          <a id="quickVaultLink" class="text-xs font-semibold text-brand hover:underline" href="https://ihateusingai-beep.github.io/edit-prompt-vault/" target="_blank" rel="noopener">完整提詞庫</a>
+        </div>
+        <div id="quickList" class="flex flex-col gap-2"></div>
+      </div>
+    </section>
+
     <!-- Stats -->
     <p id="resultMeta" class="text-sm text-mute mb-4"></p>
 
@@ -120,6 +132,7 @@
       <p class="flex flex-wrap gap-3">
         <a class="text-brand hover:underline" href="https://ihateusingai-beep.github.io/KenCheng-homepage-v2/" target="_blank" rel="noopener">更多教學工具</a>
         <a class="text-brand hover:underline" href="https://ihateusingai-beep.github.io/puichi-school-ai-learning-games-hub/" target="_blank" rel="noopener">培智智學平台</a>
+        <a class="text-brand hover:underline" href="https://ihateusingai-beep.github.io/edit-prompt-vault/" target="_blank" rel="noopener">修圖提詞庫</a>
       </p>
     </div>
   </footer>
@@ -194,6 +207,8 @@
       one:'一鍵去背。', best:'圖卡、海報主體', how:'上傳 → 下載 PNG', hk:'教材圖優先；學生相慎。', privacy:'中', source:'外部', tags:'去背' },
     { id:'recraft', name:'Recraft', url:'https://www.recraft.ai/', scene:['design'], tier:'pro',
       one:'品牌一致插畫／SVG。', best:'系列圖卡風格統一', how:'style lock → 批次出圖', hk:'進階設計用。', privacy:'中', source:'外部', tags:'插畫 SVG' },
+    { id:'edit-prompt-vault', name:'修圖提詞庫', url:'https://ihateusingai-beep.github.io/edit-prompt-vault/', scene:['design','ken'], tier:'gold',
+      one:'修圖／設計提詞一鍵複製，可填空組裝。', best:'活動相去雜、換背景、去字、海報文案', how:'開庫 → 揀提詞 → 複製或填空 → 貼到 Grok／圖像工具', hk:'Ken 製；學生相慎用雲端。', privacy:'中', source:'Ken製', tags:'修圖 提詞 海報 Ken vault' },
 
     // video
     { id:'descript', name:'Descript', url:'https://www.descript.com/', scene:['video'], tier:'gold',
@@ -258,6 +273,41 @@
       one:'課堂情緒氛圍互動。', best:'開場 check-in', how:'投屏 → 學生選', hk:'Ken 製（v0）。', privacy:'低', source:'Ken製', tags:'情緒 Ken' }
   ];
 
+  const VAULT_BASE = 'https://ihateusingai-beep.github.io/edit-prompt-vault/';
+  /** @type {Array<{id:string,label:string,vaultId:string,text:string}>} */
+  const QUICK_PROMPTS = [
+    {
+      id: 'qp-remove',
+      label: '活動相去雜',
+      vaultId: 'e02',
+      text: '把畫面中的路人／雜物徹底移除，並重建背景。保持光線、陰影、透視與紋理一致，不要留下殘影或模糊色塊。保留主體人物與重要景物不變。'
+    },
+    {
+      id: 'qp-bg',
+      label: '換背景保主體',
+      vaultId: 'e03',
+      text: '只替換背景為乾淨校園／活動場地，完整保留人物臉部、服裝、姿勢與比例。新背景的光線方向、色溫與景深要與主體一致，邊緣自然無假邊。'
+    },
+    {
+      id: 'qp-detext',
+      label: '海報去字',
+      vaultId: 'e10',
+      text: '移除設計中的舊文字與標誌，用周圍顏色與紋理無縫重建。其餘圖形、照片與版面元素保持不變，結果乾淨無殘字。'
+    },
+    {
+      id: 'qp-poster',
+      label: '活動海報文案',
+      vaultId: 'd03',
+      text: '為學校活動「[活動名稱]」製作海報。對象：家長與學生。需含：活動名稱、日期時間、地點、報名方式。風格：清晰易讀、校園親和、繁中為主。預留校徽位置。避免雜亂裝飾。'
+    },
+    {
+      id: 'qp-social',
+      label: '社群推廣圖',
+      vaultId: 'd01',
+      text: '為學校活動製作一張社群推廣圖（1:1）。標題醒目、副標簡短、CTA 清楚。色調專業親和，繁中，適合家長群組發佈。避免雜亂圖示與過度漸層。'
+    }
+  ];
+
   // —— State ——
   let scene = 'all';
   let query = '';
@@ -268,6 +318,8 @@
   const emptyEl = $('empty');
   const metaEl = $('resultMeta');
   const qEl = $('q');
+  const quickBar = $('quickBar');
+  const quickList = $('quickList');
 
   function tierBadge(t) {
     if (t === 'gold') return '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">金牌</span>';
@@ -333,6 +385,41 @@
     return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   }
 
+  async function copyQuick(text, btn) {
+    try {
+      await navigator.clipboard.writeText(text);
+    } catch {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+    }
+    if (!btn) return;
+    const old = btn.textContent;
+    btn.classList.add('copied');
+    btn.textContent = '已複製';
+    setTimeout(() => {
+      btn.classList.remove('copied');
+      btn.textContent = old;
+    }, 1200);
+  }
+
+  function renderQuick() {
+    const show = scene === 'design';
+    quickBar.classList.toggle('hidden', !show);
+    if (!show) return;
+    quickList.innerHTML = QUICK_PROMPTS.map(q => `
+      <div class="flex flex-wrap items-center gap-2 rounded-lg bg-white border border-line px-3 py-2">
+        <span class="text-sm font-semibold text-ink min-w-[7rem]">${escapeHtml(q.label)}</span>
+        <button type="button" class="quick-copy text-xs font-semibold px-2.5 py-1.5 rounded-md border border-line bg-soft hover:border-brand/40" data-qid="${q.id}">複製</button>
+        <a class="text-xs font-semibold text-brand hover:underline" href="${VAULT_BASE}?id=${encodeURIComponent(q.vaultId)}" target="_blank" rel="noopener">完整</a>
+      </div>`).join('');
+  }
+
   function render() {
     const list = filtered();
     const sceneLabel = SCENES.find(s => s.id === scene)?.label || '';
@@ -342,6 +429,7 @@
     gridEl.innerHTML = list.map(card).join('');
     emptyEl.classList.toggle('hidden', list.length > 0);
     renderChips();
+    renderQuick();
   }
 
   chipsEl.addEventListener('click', (e) => {
@@ -349,6 +437,13 @@
     if (!btn) return;
     scene = btn.getAttribute('data-scene');
     render();
+  });
+
+  quickList.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-qid]');
+    if (!btn) return;
+    const item = QUICK_PROMPTS.find(q => q.id === btn.getAttribute('data-qid'));
+    if (item) copyQuick(item.text, btn);
   });
 
   qEl.addEventListener('input', () => {
