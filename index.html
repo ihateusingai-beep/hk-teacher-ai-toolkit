@@ -51,7 +51,7 @@
   </style>
 </head>
 <body class="bg-soft text-ink antialiased">
-  <!-- BUILD: hk-teacher-ai-toolkit-companion-vault-2026-11-30 -->
+  <!-- BUILD: hk-teacher-ai-toolkit-multi-ai-2026-12-07 -->
   <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-brand focus:text-white focus:px-3 focus:py-2 focus:rounded">跳到內容</a>
 
   <header class="sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur">
@@ -148,6 +148,7 @@
     { id: 'design', label: '視覺海報' },
     { id: 'video', label: '影片多媒體' },
     { id: 'plan', label: '教案通用AI' },
+    { id: 'multi', label: '萬用AI' },
     { id: 'vibe', label: 'Vibe Coding' },
     // { id: 'ken', label: 'Ken 製精選' } // hidden P0
   ];
@@ -249,16 +250,24 @@
       one:'本機向、免費層較友好。', best:'小型教學工具試作', how:'本機開 → 對話建 app', hk:'私隱較易控。', privacy:'低', source:'外部', tags:'Dyad 本地' },
     { id:'cursor', name:'Cursor', url:'https://cursor.com/zh-Hant', scene:['vibe'], tier:'pro',
       one:'AI 程式編輯器（有 code 底）。', best:'改現有專案、進階開發', how:'開資料夾 → Chat／Composer', hk:'進階老師用。', privacy:'中', source:'外部', tags:'Cursor 程式' },
-    { id:'manus', name:'Manus', url:'https://manus.im/', scene:['vibe','plan'], tier:'alt',
-      one:'Agent 自動規劃並完成多步任務。', best:'整理教材、產出報告草稿', how:'交代任務 → 等產出 → 人工審核', hk:'產出必須人工核對。', privacy:'中', source:'外部', tags:'Agent Manus' },
-    { id:'genspark', name:'Genspark', url:'https://www.genspark.ai/', scene:['vibe','plan'], tier:'alt',
-      one:'AI Agent：搜尋、整理、產出文件與簡報。', best:'主題資料蒐集、活動方案、報告初稿', how:'輸入任務 → 等 Agent 完成 → 下載／複製', hk:'勿上傳學生個人資料。', privacy:'高', source:'外部', tags:'Genspark Agent 研究' },
+    { id:'manus', name:'Manus', url:'https://manus.im/', scene:['multi','vibe','plan'], tier:'gold',
+      one:'Agent 自動規劃並完成多步任務。', best:'整理教材、產出報告草稿', how:'交代任務 → 等產出 → 人工審核', hk:'產出必須人工核對。', privacy:'中', source:'外部', tags:'Agent Manus 萬用' },
+    { id:'genspark', name:'Genspark', url:'https://www.genspark.ai/', scene:['multi','vibe','plan'], tier:'gold',
+      one:'AI Agent：搜尋、整理、產出文件與簡報。', best:'主題資料蒐集、活動方案、報告初稿', how:'輸入任務 → 等 Agent 完成 → 下載／複製', hk:'勿上傳學生個人資料。', privacy:'高', source:'外部', tags:'Genspark Agent 研究 萬用' },
     { id:'qwen-work', name:'Qwen Work', url:'https://chat.qwen.ai/', scene:['vibe','plan'], tier:'gold',
       one:'Qwen Agent／網頁開發模式，中文交付完整成果。', best:'教師自助做網頁工具、行政小應用', how:'選擇 Agent 或網頁開發 → 用中文描述需求 → 複製或部署', hk:'中文友好；完成後必自行測試。', privacy:'中', source:'外部', tags:'Qwen Work Agent 網頁開發' },
     { id:'trae', name:'Trae', url:'https://www.trae.ai/', scene:['vibe'], tier:'alt',
       one:'免費向 AI 程式編輯器，介面較易上手。', best:'想用編輯器做工具、又未用 Cursor', how:'安裝 → 用中文說明要改的功能', hk:'適合開始學開發的老師。', privacy:'中', source:'外部', tags:'Trae IDE 免費' },
     { id:'qwen-vibe', name:'Qwen Chat', url:'https://chat.qwen.ai/', scene:['plan'], tier:'alt',
       one:'通用中文對話與長文整理。', best:'教案、評語、文件摘要', how:'直接提問或貼要點', hk:'與 Qwen Work 同源；日常對話用此即可。', privacy:'中', source:'外部', tags:'Qwen 對話 中文' },
+
+    // multi — 萬用AI
+    { id:'chatgpt', name:'ChatGPT', url:'https://chatgpt.com/', scene:['multi','plan'], tier:'gold',
+      one:'最普及萬用對話入口，寫稿、腦storm、改寫一次過。', best:'日常行政文稿、課堂點子、快速問答', how:'用繁中講任務 → 要書面語／條列 → 再改語氣', hk:'勿貼學生全名或敏感資料。', privacy:'中', source:'外部', tags:'ChatGPT 萬用 對話' },
+    { id:'poe', name:'Poe', url:'https://poe.com/', scene:['multi'], tier:'alt',
+      one:'一站切換多模型（GPT／Claude／Gemini 等）。', best:'同一題比對不同模型答案', how:'選 bot → 貼任務 → 對照輸出', hk:'注意各 bot 額度與條款。', privacy:'中', source:'外部', tags:'Poe 多模型 萬用' },
+    { id:'perplexity', name:'Perplexity', url:'https://www.perplexity.ai/', scene:['multi','plan'], tier:'alt',
+      one:'有來源的搜尋式 AI，備課查證較穩。', best:'主題資料、政策／新聞要有引用', how:'問問題 → 核對來源連結 → 再整理給課堂', hk:'來源仍要人手核；勿當最終權威。', privacy:'中', source:'外部', tags:'Perplexity 搜尋 來源 萬用' },
 
     // ken picks
     { id:'starclass', name:'StarClass Hub', url:'https://ihateusingai-beep.github.io/starclass-hub/', scene:['ken'], tier:'alt',
